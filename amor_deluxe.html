@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para vos 💘</title>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow-y:auto;font-family:Arial,sans-serif;font-weight:bold;background:black;color:white;text-align:center;position:relative;}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;}
+button{margin:20px auto;padding:15px 20px;font-size:18px;border:none;border-radius:15px;background:pink;cursor:pointer;font-weight:bold;display:block;}
+#mensajesEspeciales,#mensajes,#carta{max-width:90%;margin:10px auto;font-size:16px;line-height:1.6;font-weight:bold;}
+.mensajeEspecial{opacity:0;animation:fadeIn 1s forwards,glow 1.5s ease-in-out infinite alternate;}
+@keyframes fadeIn{to{opacity:1;}}
+@keyframes glow{0%{text-shadow:0 0 5px pink;}50%{text-shadow:0 0 15px deeppink;}100%{text-shadow:0 0 5px pink;}}
+.mensaje{opacity:0;transition: opacity 1s;}
+#carta{display:none;position:relative;}
+.cursor{display:inline-block;width:10px;background:pink;margin-left:2px;animation:blink 0.7s steps(1) infinite;}
+@keyframes blink{0%,50%,100%{opacity:1;}25%,75%{opacity:0;}}
+.heart{position:absolute;pointer-events:none;font-size:20px;animation:fall linear forwards;transform-origin:center center;}
+.confeti{position:absolute;width:6px;height:6px;border-radius:50%;opacity:0.8;}
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<button id="startBtn">tocá acá bebé 💘</button>
+<div id="mensajesEspeciales"></div>
+<div id="mensajes"></div>
+<div id="carta"><span class="cursor"></span></div>
+
+<audio id="musica" src="./en_privado.mp3" preload="auto"></audio>
+
+<script>
+// ===== ESTRELLAS =====
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+let w=canvas.width=window.innerWidth,h=canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;});
+const stars=[];
+for(let i=0;i<150;i++){stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+0.5,vx:(Math.random()*0.02-0.01),vy:(Math.random()*0.02-0.01)});}
+function drawStars(){ctx.clearRect(0,0,w,h);stars.forEach(s=>{s.x+=s.vx;s.y+=s.vy;if(s.x<0)s.x=w;if(s.x>w)s.x=0;if(s.y<0)s.y=h;if(s.y>h)s.y=0;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();});requestAnimationFrame(drawStars);}
+drawStars();
+
+// ===== LLUVIA DE CORAZONES =====
+function crearCorazon(girar){const heart=document.createElement('div');heart.className='heart';heart.style.left=Math.random()*90+'vw';heart.style.fontSize=(Math.random()*15+15)+'px';heart.textContent='💖';if(girar)heart.style.animation='fall 5s linear forwards, spin '+(Math.random()*3+2)+'s linear infinite';document.body.appendChild(heart);setTimeout(()=>heart.remove(),5000);}
+const style=document.createElement('style');style.innerHTML='@keyframes spin{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}';document.head.appendChild(style);
+
+// ===== CONFETI =====
+function crearConfeti(){const c=document.createElement('div');c.className='confeti';c.style.background='hsl('+Math.random()*360+',80%,60%)';c.style.left=Math.random()*100+'vw';c.style.top='-10px';document.body.appendChild(c);const fall=()=>{let top=parseFloat(c.style.top);top+=Math.random()*4+2;if(top>window.innerHeight){c.remove();}else{c.style.top=top+'px';requestAnimationFrame(fall);}};fall();}
+function lluviaConfeti(){for(let i=0;i<5;i++){crearConfeti();}setTimeout(lluviaConfeti,200);}
+
+// ===== INICIO =====
+document.getElementById('startBtn').addEventListener('click',()=>{
+  document.getElementById('startBtn').style.display='none';
+  document.getElementById('mensajesEspeciales').innerHTML='';
+  document.getElementById('mensajes').innerHTML='';
+  document.getElementById('carta').innerHTML='<span class="cursor"></span>';
+  const audio=document.getElementById('musica');audio.play();
+  mostrarMensajesEspeciales(0);
+  setInterval(()=>crearCorazon(true),400); // corazón girando
+  lluviaConfeti();
+});
+
+// ===== MENSAJES ESPECIALES =====
+const mensajesEspecialesArray=["💖 sos la mujer de mi vida","💖 me encantas toda","💖 estoy re enamorado de vos","💖 soy todo tuyo","💖 quiero casarme con vos","💖 quiero que seas la mamá de mis hijos","💖 en esta vida y en todas, siempre te elegiría a vos"];
+function mostrarMensajesEspeciales(i){if(i>=mensajesEspecialesArray.length){mostrarMensajes();return;}const cont=document.getElementById('mensajesEspeciales');const p=document.createElement('p');p.className='mensajeEspecial';p.textContent=mensajesEspecialesArray[i];cont.appendChild(p);setTimeout(()=>mostrarMensajesEspeciales(i+1),1500);}
+
+// ===== MENSAJES GENERALES =====
+function mostrarMensajes(){const mensajes=["esperá un toque...","esto es para vos...","porque sos todo para mí..."];let i=0;const cont=document.getElementById('mensajes');const intervalo=setInterval(()=>{if(i<mensajes.length){const p=document.createElement('p');p.className='mensaje';p.textContent=mensajes[i];cont.appendChild(p);setTimeout(()=>p.style.opacity=1,100);i++;}else{clearInterval(intervalo);escribirCarta();}},1500);}
+
+// ===== CARTA =====
+function escribirCarta(){const texto=`para vos mi yaz preciosa
+
+amor, estuve pensando bastante en cómo escribir esto, porque no quería hacer algo típico ni algo copiado, quería hacer algo mío, algo que salga de verdad, que cuando lo leas sientas que lo hice pensando en vos y en todo lo que sos para mí.
+
+no sé bien en qué momento pasó, pero te fuiste metiendo en mi vida sin hacer ruido, y cuando me quise dar cuenta ya estabas en mis días, en mis pensamientos, en un montón de cosas, hoy sos alguien en quien pienso todos los días, alguien que me cambia el humor con un mensaje, alguien que me hace sentir bien incluso cuando estoy medio en cualquiera.
+
+me gusta hablar con vos, me gusta cuando aparece tu nombre en el celu y sé que sos vos, hay veces que estoy haciendo cualquier cosa y de la nada me acuerdo de vos, y me sale una sonrisa solo, y me quedo pensando en lo mucho que me gusta tenerte en mi vida, en lo bien que me hace saber que estás ahí.
+
+la verdad es que no hay una sola cosa que me guste de vos, es todo, sos hermosa, preciosa, perfecta, y no lo digo por decir, lo digo de piola, me gusta cómo sos, cómo hablás, cómo pensás, tus cosas, tu forma de ser conmigo, todo lo que te hace ser vos, me encantas toda, así tal cual sos, sin cambiar nada.
+
+con el tiempo te fuiste volviendo alguien muy importante para mí, alguien que se ganó un lugar enorme sin que me diera cuenta, hay días en los que me pongo a pensar en vos y en todo lo que me hacés sentir, y ahí me doy cuenta de algo que ya te digo siempre, estoy re enamorado de vos, pero re enamorado de verdad, de piola, enamorado de todo lo que sos.
+
+yo siempre te lo digo y no me canso de repetirlo, estoy enamorado de vos, te amo amor, te amo toda, y cada día que pasa siento que me gustás más, que me encantas más todavía, que cada vez ocupás un lugar más grande en mi vida y en mi cabeza.
+
+para mí sos la mujer de mi vida, la amor de mi vida, y eso te lo digo de piola, sos alguien que vale muchísimo para mí, alguien que me importa de verdad y alguien con quien quiero estar toda mi vida, no un rato, no un tiempo, toda la vida.
+
+yo quiero estar con vos siempre, en esta vida y en todas las que existan, si existieran mil vidas más, mil universos, mil dimensiones o realidades distintas, en todas te elegiría a vos, siempre a vos, porque sos la persona con la que quiero estar, la persona que quiero para mi vida.
+
+me encantaría casarme con vos algún día, formar algo lindo con vos, tener hijitos juntos y que seas la mamá de mis hijos, imaginar una vida con vos me hace feliz, pensar en un futuro donde estés vos me hace sentir bien, porque siento que sos todo lo que quiero.
+
+también quiero que sepas algo que siento muy adentro mío, yo soy todo tuyo, todo lo que siento, todo lo que soy cuando hablo de amor, es para vos, porque sos todo para mí, sos alguien que se volvió una parte enorme de mi vida y que no quiero perder nunca.
+
+por eso quise hacer algo así, algo distinto, algo que no sea solo un mensaje más, algo que puedas abrir y sentir que es tuyo, que fue hecho para vos, porque te lo merecés, porque sos una mujer increíble, hermosa, preciosa y perfecta, y porque me encantas toda.
+
+si algún día dudás de lo que siento, volvé a leer esto.`;const cartaDiv=document.getElementById('carta');cartaDiv.style.display='block';let i=0;const escribir=setInterval(()=>{cartaDiv.innerHTML=texto.substring(0,i)+'<span class="cursor"></span>';i++;if(i>texto.length){clearInterval(escribir);explosionFinal();}},30);}
+
+// ===== EXPLOSIÓN FINAL =====
+function explosionFinal(){for(let i=0;i<50;i++){crearCorazon(true);}}
+</script>
+</body>
+</html>
